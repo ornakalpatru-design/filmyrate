@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>FilmyRate — Rate Every Film</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold:#E8C547;--gold-dim:#c9a930;--gold-pale:#2a220a;
+  --bg:#0A0A0C;--surface:#131316;--card:#1A1A1F;--card2:#212128;
+  --txt:#F0EDE6;--muted:#7A776F;--border:#252530;--border2:#32323e;
+  --red:#C0392B;--green:#27ae60;
+  --radius:10px;--radius-lg:14px;--radius-xl:20px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden}
+
+/* ---- UTILITY ---- */
+.hidden{display:none!important}
+.flex{display:flex}
+.flex-center{display:flex;align-items:center;justify-content:center}
+.gap-8{gap:8px}.gap-12{gap:12px}.gap-16{gap:16px}.gap-20{gap:20px}
+.muted{color:var(--muted)}
+.gold{color:var(--gold)}
+
+/* ---- NAV ---- */
+#navbar{position:sticky;top:0;z-index:50;background:rgba(10,10,12,0.92);backdrop-filter:blur(16px);border-bottom:0.5px solid var(--border);padding:0 32px;height:60px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:'Playfair Display',serif;font-size:24px;font-weight:900;cursor:pointer;user-select:none}
+.logo b{color:var(--gold)}
+.logo span{color:var(--txt)}
+.nav-links{display:flex;gap:4px}
+.nav-link{background:none;border:none;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:400;padding:8px 14px;border-radius:8px;cursor:pointer;transition:color .15s,background .15s}
+.nav-link:hover,.nav-link.active{color:var(--txt);background:var(--card)}
+.nav-actions{display:flex;gap:8px;align-items:center}
+.nav-user{font-size:13px;color:var(--muted);padding:0 8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0.5px solid var(--border2);background:transparent;color:var(--txt);padding:9px 20px;border-radius:var(--radius);cursor:pointer;font-size:14px;font-family:'DM Sans',sans-serif;font-weight:500;transition:all .15s;white-space:nowrap}
+.btn:hover{background:var(--card);border-color:var(--border2)}
+.btn-gold{background:var(--gold);color:#0a0a0c;border-color:var(--gold);font-weight:500}
+.btn-gold:hover{background:var(--gold-dim);border-color:var(--gold-dim)}
+.btn-sm{padding:7px 14px;font-size:13px}
+.btn-icon{padding:8px;border-radius:8px}
+
+/* ---- SCREENS ---- */
+.screen{display:none;min-height:calc(100vh - 60px)}
+.screen.active{display:block}
+
+/* ---- HERO ---- */
+#hero{padding:80px 32px 60px;position:relative;overflow:hidden}
+#hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 0,rgba(232,197,71,0.08),transparent 70%);pointer-events:none}
+.hero-inner{max-width:700px;margin:0 auto;text-align:center}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;background:var(--gold-pale);border:0.5px solid rgba(232,197,71,0.25);border-radius:99px;padding:6px 14px;font-size:13px;color:var(--gold);margin-bottom:28px;font-weight:500}
+.hero-tag .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+h1.hero-title{font-family:'Playfair Display',serif;font-size:58px;font-weight:900;line-height:1.08;margin-bottom:20px;letter-spacing:-1px}
+h1.hero-title em{color:var(--gold);font-style:italic}
+.hero-sub{font-size:18px;color:var(--muted);line-height:1.6;max-width:520px;margin:0 auto 36px}
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.hero-stats{display:flex;gap:40px;justify-content:center;margin-top:52px;padding-top:40px;border-top:0.5px solid var(--border)}
+.hstat-num{font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:var(--gold)}
+.hstat-lbl{font-size:13px;color:var(--muted);margin-top:2px}
+
+/* ---- SEARCH BAR ---- */
+.search-wrap{max-width:600px;margin:0 auto 40px;padding:0 32px}
+.search-box{display:flex;align-items:center;gap:0;background:var(--card);border:0.5px solid var(--border2);border-radius:var(--radius-lg);overflow:hidden;transition:border-color .15s}
+.search-box:focus-within{border-color:var(--gold)}
+.search-icon{padding:0 16px;color:var(--muted);font-size:18px}
+.search-box input{flex:1;background:none;border:none;color:var(--txt);font-family:'DM Sans',sans-serif;font-size:15px;padding:14px 0;outline:none}
+.search-box input::placeholder{color:var(--muted)}
+.search-clear{padding:0 14px;background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;display:none}
+
+/* ---- FILTER TABS ---- */
+.filter-tabs{display:flex;gap:8px;padding:0 32px;margin-bottom:28px;overflow-x:auto;scrollbar-width:none}
+.filter-tabs::-webkit-scrollbar{display:none}
+.filter-tab{background:var(--card);border:0.5px solid var(--border);border-radius:99px;padding:7px 16px;font-size:13px;color:var(--muted);cursor:pointer;white-space:nowrap;transition:all .15s;font-family:'DM Sans',sans-serif}
+.filter-tab:hover{border-color:var(--border2);color:var(--txt)}
+.filter-tab.active{background:var(--gold-pale);border-color:rgba(232,197,71,0.4);color:var(--gold)}
+
+/* ---- SECTION ---- */
+.section{padding:0 32px 48px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.sec-title{font-family:'Playfair Display',serif;font-size:26px;font-weight:700}
+.sec-sub{font-size:13px;color:var(--muted);margin-top:2px}
+.see-all-btn{background:none;border:none;color:var(--gold);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;padding:6px 0}
+.see-all-btn:hover{text-decoration:underline}
+
+/* ---- MOVIE GRID ---- */
+.movie-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:20px}
+.movie-card{background:var(--card);border:0.5px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;position:relative}
+.movie-card:hover{transform:translateY(-5px);border-color:rgba(232,197,71,0.4);box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.mc-poster{aspect-ratio:2/3;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:56px;position:relative}
+.mc-poster-overlay{position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(10,10,12,.9)100%)}
+.mc-badge{position:absolute;top:10px;left:10px;background:rgba(10,10,12,.85);border:0.5px solid rgba(232,197,71,.5);border-radius:6px;padding:3px 9px;font-size:12px;font-weight:500;color:var(--gold);backdrop-filter:blur(4px)}
+.mc-badge-rated{position:absolute;top:10px;right:10px;background:rgba(39,174,96,.2);border:0.5px solid rgba(39,174,96,.5);border-radius:6px;padding:3px 9px;font-size:11px;color:#27ae60}
+.mc-body{padding:12px 14px}
+.mc-title{font-size:14px;font-weight:500;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-meta{font-size:12px;color:var(--muted);margin-bottom:9px}
+.mc-stars{display:flex;align-items:center;gap:2px}
+.mc-star{font-size:13px;color:#333;transition:color .1s}
+.mc-star.on{color:var(--gold)}
+.mc-count{font-size:11px;color:var(--muted);margin-left:5px}
+.mc-genre-tag{display:inline-block;background:var(--card2);border-radius:4px;padding:2px 7px;font-size:11px;color:var(--muted);margin-top:6px}
+.no-results{text-align:center;padding:60px 20px;color:var(--muted);font-size:15px}
+
+/* ---- FEATURED ---- */
+.featured-band{background:var(--surface);border-top:0.5px solid var(--border);border-bottom:0.5px solid var(--border);padding:32px;margin-bottom:48px}
+.featured-inner{max-width:900px;margin:0 auto;display:flex;gap:32px;align-items:center}
+.featured-poster{font-size:90px;width:140px;height:210px;background:var(--card);border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;border:0.5px solid var(--border2);flex-shrink:0}
+.featured-info{flex:1}
+.featured-tag{font-size:12px;color:var(--gold);font-weight:500;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.featured-title{font-family:'Playfair Display',serif;font-size:36px;font-weight:900;margin-bottom:8px;line-height:1.1}
+.featured-desc{font-size:15px;color:var(--muted);line-height:1.7;margin-bottom:20px;max-width:460px}
+.featured-rating{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.big-rating-num{font-family:'Playfair Display',serif;font-size:44px;font-weight:700;color:var(--gold);line-height:1}
+.big-rating-stars{display:flex;flex-direction:column;gap:4px}
+.feat-stars{display:flex;gap:3px}
+.feat-star{font-size:16px;color:var(--gold)}
+.feat-count{font-size:13px;color:var(--muted)}
+
+/* ---- MODAL ---- */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.modal-bg.hidden{display:none!important}
+.modal{background:var(--surface);border:0.5px solid var(--border2);border-radius:var(--radius-xl);padding:36px;width:100%;position:relative;max-height:90vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.modal-close{position:absolute;top:18px;right:18px;background:var(--card);border:0.5px solid var(--border);width:32px;height:32px;border-radius:8px;color:var(--muted);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:color .15s}
+.modal-close:hover{color:var(--txt)}
+
+/* AUTH MODAL */
+.auth-modal{max-width:400px}
+.auth-logo{font-family:'Playfair Display',serif;font-size:20px;font-weight:900;margin-bottom:24px}
+.auth-logo b{color:var(--gold)}
+.auth-title{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;margin-bottom:6px}
+.auth-sub{font-size:14px;color:var(--muted);margin-bottom:28px}
+.field{margin-bottom:18px}
+.field label{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-bottom:7px}
+.field input{width:100%;background:var(--card);border:0.5px solid var(--border2);border-radius:var(--radius);padding:12px 15px;color:var(--txt);font-size:15px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .15s}
+.field input:focus{border-color:var(--gold)}
+.field input::placeholder{color:var(--muted)}
+.form-err{font-size:13px;color:#e74c3c;margin-top:-10px;margin-bottom:10px;display:none}
+.auth-btn{width:100%;padding:13px;font-size:15px}
+.auth-switch{text-align:center;font-size:13px;color:var(--muted);margin-top:18px}
+.auth-switch a{color:var(--gold);cursor:pointer;text-decoration:none}
+.auth-switch a:hover{text-decoration:underline}
+.divider-or{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--muted);font-size:13px}
+.divider-or::before,.divider-or::after{content:'';flex:1;height:0.5px;background:var(--border)}
+
+/* DETAIL MODAL */
+.detail-modal{max-width:600px}
+.dm-header{display:flex;gap:24px;margin-bottom:24px}
+.dm-poster{font-size:80px;width:120px;min-width:120px;height:180px;background:var(--card);border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;border:0.5px solid var(--border2)}
+.dm-info{flex:1}
+.dm-title{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;margin-bottom:4px;line-height:1.2}
+.dm-year{font-size:13px;color:var(--muted);margin-bottom:6px}
+.dm-genre{display:inline-block;background:var(--gold-pale);border:0.5px solid rgba(232,197,71,.3);color:var(--gold);border-radius:6px;padding:3px 10px;font-size:12px;margin-bottom:10px}
+.dm-desc{font-size:14px;color:var(--muted);line-height:1.65;margin-bottom:14px}
+.dm-avg-row{display:flex;align-items:center;gap:12px}
+.dm-avg-num{font-family:'Playfair Display',serif;font-size:36px;font-weight:700;color:var(--gold)}
+.dm-avg-detail{display:flex;flex-direction:column;gap:3px}
+.dm-avg-stars{display:flex;gap:2px}
+.dm-avg-star{font-size:14px;color:var(--gold)}
+.dm-avg-cnt{font-size:12px;color:var(--muted)}
+
+.rate-section{background:var(--card);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-bottom:24px}
+.rate-section h3{font-size:15px;font-weight:500;margin-bottom:14px}
+.big-stars-row{display:flex;gap:8px;margin-bottom:8px}
+.bstar{font-size:36px;cursor:pointer;color:#2a2a32;transition:color .1s,transform .1s}
+.bstar:hover{transform:scale(1.15)}
+.bstar.on{color:var(--gold)}
+.rate-hint{font-size:13px;color:var(--muted);margin-bottom:16px;min-height:20px}
+.rate-submit{width:100%;padding:12px}
+.sign-to-rate{text-align:center;padding:20px}
+.sign-to-rate p{font-size:14px;color:var(--muted);margin-bottom:12px}
+
+.dm-divider{height:0.5px;background:var(--border);margin:24px 0}
+.reviews-head{font-size:15px;font-weight:500;margin-bottom:16px}
+.review-item{padding:14px 0;border-bottom:0.5px solid var(--border)}
+.review-item:last-child{border:none}
+.rv-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.rv-user-row{display:flex;align-items:center;gap:10px}
+.rv-avatar{width:30px;height:30px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--gold);border:0.5px solid var(--border2)}
+.rv-name{font-size:14px;font-weight:500}
+.rv-date{font-size:11px;color:var(--muted)}
+.rv-stars{display:flex;gap:2px}
+.rv-star{font-size:13px;color:var(--gold)}
+.rv-text{font-size:13px;color:var(--muted);line-height:1.6}
+.rv-add{margin-top:16px}
+.rv-add textarea{width:100%;background:var(--card);border:0.5px solid var(--border2);border-radius:var(--radius);padding:12px;color:var(--txt);font-family:'DM Sans',sans-serif;font-size:14px;resize:vertical;min-height:80px;outline:none;transition:border-color .15s}
+.rv-add textarea:focus{border-color:var(--gold)}
+.rv-add textarea::placeholder{color:var(--muted)}
+.rv-add-btn{margin-top:10px}
+.no-reviews{font-size:13px;color:var(--muted);padding:12px 0}
+
+/* PROFILE PAGE */
+.profile-page{max-width:800px;margin:0 auto;padding:40px 32px}
+.profile-header{display:flex;gap:24px;align-items:flex-start;background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius-xl);padding:28px;margin-bottom:32px}
+.profile-avatar{width:80px;height:80px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:#0a0a0c;flex-shrink:0}
+.profile-meta h2{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;margin-bottom:4px}
+.profile-meta .p-email{font-size:14px;color:var(--muted);margin-bottom:16px}
+.profile-stats{display:flex;gap:28px}
+.pstat{text-align:center}
+.pstat-num{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--gold)}
+.pstat-lbl{font-size:12px;color:var(--muted)}
+.my-ratings-sec h3{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;margin-bottom:18px}
+.my-rating-row{display:flex;align-items:center;gap:16px;padding:14px 0;border-bottom:0.5px solid var(--border);cursor:pointer;transition:background .15s;border-radius:var(--radius)}
+.my-rating-row:hover{background:var(--card);margin:0 -12px;padding:14px 12px}
+.mri-emoji{font-size:32px;flex-shrink:0}
+.mri-info{flex:1}
+.mri-title{font-size:15px;font-weight:500;margin-bottom:2px}
+.mri-meta{font-size:12px;color:var(--muted)}
+.mri-stars-row{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.mri-stars{display:flex;gap:2px}
+.mri-star{font-size:14px;color:var(--gold)}
+.mri-date{font-size:11px;color:var(--muted)}
+.empty-profile{text-align:center;padding:48px 20px;color:var(--muted)}
+.empty-profile p{font-size:15px;margin-bottom:16px}
+
+/* BROWSE PAGE */
+.browse-page{padding:32px}
+.browse-header{margin-bottom:28px}
+.browse-header h2{font-family:'Playfair Display',serif;font-size:32px;font-weight:700;margin-bottom:6px}
+.sort-row{display:flex;gap:10px;align-items:center;margin-bottom:24px;flex-wrap:wrap}
+.sort-label{font-size:13px;color:var(--muted)}
+.sort-btn{background:var(--card);border:0.5px solid var(--border);border-radius:8px;padding:7px 14px;font-size:13px;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.sort-btn:hover,.sort-btn.active{background:var(--gold-pale);border-color:rgba(232,197,71,.4);color:var(--gold)}
+
+/* TOAST */
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--surface);border:0.5px solid var(--border2);border-radius:var(--radius-lg);padding:13px 24px;font-size:14px;color:var(--txt);z-index:999;pointer-events:none;display:flex;align-items:center;gap:10px;transition:opacity .25s,transform .25s}
+#toast.hidden{opacity:0;transform:translateX(-50%) translateY(10px)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast .tick{color:var(--gold)}
+
+/* ---- SHARE STORY MODAL ---- */
+.share-modal{max-width:520px}
+.share-modal h2{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;margin-bottom:4px}
+.share-modal .share-sub{font-size:14px;color:var(--muted);margin-bottom:20px}
+.story-preview-wrap{display:flex;justify-content:center;margin-bottom:20px}
+#story-canvas{border-radius:16px;display:block;max-width:100%;box-shadow:0 8px 48px rgba(0,0,0,.7)}
+.theme-row{display:flex;gap:8px;margin-bottom:20px;align-items:center}
+.theme-label{font-size:13px;color:var(--muted);flex-shrink:0}
+.theme-swatches{display:flex;gap:8px;flex-wrap:wrap}
+.theme-swatch{width:32px;height:32px;border-radius:8px;cursor:pointer;border:2px solid transparent;transition:border-color .15s;flex-shrink:0}
+.theme-swatch.active{border-color:var(--gold)}
+.share-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.share-action-btn{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--card);border:0.5px solid var(--border2);border-radius:var(--radius-lg);padding:16px 12px;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--txt);font-size:13px;transition:all .15s}
+.share-action-btn:hover{background:var(--card2);border-color:var(--border2)}
+.share-action-btn .sab-icon{font-size:28px}
+.share-action-btn .sab-label{font-weight:500}
+.share-action-btn .sab-sub{font-size:11px;color:var(--muted)}
+.share-tip{font-size:12px;color:var(--muted);text-align:center;padding:10px;background:var(--card);border-radius:var(--radius);line-height:1.5}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* RESPONSIVE */
+@media(max-width:640px){
+  #navbar{padding:0 16px}
+  .nav-links{display:none}
+  h1.hero-title{font-size:36px}
+  #hero{padding:48px 16px 36px}
+  .hero-stats{gap:24px}
+  .hstat-num{font-size:24px}
+  .section,.search-wrap,.filter-tabs,.browse-page{padding-left:16px;padding-right:16px}
+  .featured-inner{flex-direction:column}
+  .featured-title{font-size:26px}
+  .dm-header{flex-direction:column}
+  .profile-header{flex-direction:column}
+  .profile-stats{gap:16px}
+  .movie-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="logo" onclick="goHome()"><b>Filmy</b><span>Rate</span></div>
+  <div class="nav-links">
+    <button class="nav-link active" id="nl-home" onclick="goHome()">Home</button>
+    <button class="nav-link" id="nl-browse" onclick="goBrowse()">Browse</button>
+    <button class="nav-link" id="nl-profile" onclick="goProfile()" id="nav-profile-link">Profile</button>
+  </div>
+  <div class="nav-actions" id="nav-actions"></div>
+</nav>
+
+<!-- HOME SCREEN -->
+<div class="screen active" id="screen-home">
+  <section id="hero">
+    <div class="hero-inner">
+      <div class="hero-tag"><span class="dot"></span> India's Movie Rating Community</div>
+      <h1 class="hero-title">Rate Every Film.<br><em>Your Voice,</em> Your Verdict.</h1>
+      <p class="hero-sub">Bollywood, Hollywood, Regional cinema — discover, rate, and review movies you love (or love to hate).</p>
+      <div class="hero-btns" id="hero-btns">
+        <button class="btn btn-gold" onclick="openAuth('signup')" style="padding:13px 28px;font-size:15px">Start Rating Free</button>
+        <button class="btn" onclick="goBrowse()" style="padding:13px 28px;font-size:15px">Browse Movies</button>
+      </div>
+      <div class="hero-stats">
+        <div><div class="hstat-num" id="stat-movies">12</div><div class="hstat-lbl">Movies Listed</div></div>
+        <div><div class="hstat-num" id="stat-ratings">0</div><div class="hstat-lbl">Ratings Given</div></div>
+        <div><div class="hstat-num" id="stat-users">0</div><div class="hstat-lbl">Members</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured -->
+  <div class="featured-band">
+    <div class="featured-inner">
+      <div class="featured-poster" id="feat-poster"></div>
+      <div class="featured-info">
+        <div class="featured-tag">⭐ Top Rated Right Now</div>
+        <div class="featured-title" id="feat-title"></div>
+        <div class="featured-desc" id="feat-desc"></div>
+        <div class="featured-rating">
+          <div class="big-rating-num" id="feat-num"></div>
+          <div class="big-rating-stars">
+            <div class="feat-stars" id="feat-stars"></div>
+            <div class="feat-count" id="feat-count"></div>
+          </div>
+        </div>
+        <button class="btn btn-gold" onclick="openDetail(getFeaturedId())">Rate This Film</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-wrap">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Search Bollywood, Hollywood, Regional..." id="search-home" oninput="onSearch(this,'home-grid','home-noresult')"/>
+      <button class="search-clear" id="search-clear-home" onclick="clearSearch('home')">✕</button>
+    </div>
+  </div>
+
+  <!-- Filter Tabs -->
+  <div class="filter-tabs" id="home-filters">
+    <button class="filter-tab active" onclick="setFilter('All',this)">All</button>
+    <button class="filter-tab" onclick="setFilter('Bollywood',this)">Bollywood</button>
+    <button class="filter-tab" onclick="setFilter('Hollywood',this)">Hollywood</button>
+    <button class="filter-tab" onclick="setFilter('Regional',this)">Regional</button>
+    <button class="filter-tab" onclick="setFilter('Action',this)">Action</button>
+    <button class="filter-tab" onclick="setFilter('Drama',this)">Drama</button>
+    <button class="filter-tab" onclick="setFilter('Comedy',this)">Comedy</button>
+    <button class="filter-tab" onclick="setFilter('Thriller',this)">Thriller</button>
+  </div>
+
+  <div class="section">
+    <div class="sec-head">
+      <div><div class="sec-title">Trending Movies</div><div class="sec-sub" id="home-sub">Showing all movies</div></div>
+      <button class="see-all-btn" onclick="goBrowse()">See all →</button>
+    </div>
+    <div class="movie-grid" id="home-grid"></div>
+    <div class="no-results hidden" id="home-noresult">No movies found for your search.</div>
+  </div>
+</div>
+
+<!-- BROWSE SCREEN -->
+<div class="screen" id="screen-browse">
+  <div class="browse-page">
+    <div class="browse-header">
+      <h2>All Movies</h2>
+      <p class="muted" style="font-size:14px">Rate, review, and discover cinema from around the world</p>
+    </div>
+    <div class="search-wrap" style="padding:0;margin-bottom:20px">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search movies..." id="search-browse" oninput="onSearch(this,'browse-grid','browse-noresult')"/>
+        <button class="search-clear" id="search-clear-browse" onclick="clearSearch('browse')">✕</button>
+      </div>
+    </div>
+    <div class="sort-row">
+      <span class="sort-label">Sort by:</span>
+      <button class="sort-btn active" onclick="setSort('rating',this)">Top Rated</button>
+      <button class="sort-btn" onclick="setSort('year',this)">Newest</button>
+      <button class="sort-btn" onclick="setSort('votes',this)">Most Voted</button>
+      <button class="sort-btn" onclick="setSort('title',this)">A–Z</button>
+    </div>
+    <div class="movie-grid" id="browse-grid"></div>
+    <div class="no-results hidden" id="browse-noresult">No movies found.</div>
+  </div>
+</div>
+
+<!-- PROFILE SCREEN -->
+<div class="screen" id="screen-profile">
+  <div class="profile-page">
+    <div class="profile-header">
+      <div class="profile-avatar" id="p-avatar">?</div>
+      <div class="profile-meta">
+        <h2 id="p-name">—</h2>
+        <div class="p-email" id="p-email">—</div>
+        <div class="profile-stats">
+          <div class="pstat"><div class="pstat-num" id="p-rated">0</div><div class="pstat-lbl">Rated</div></div>
+          <div class="pstat"><div class="pstat-num" id="p-reviews">0</div><div class="pstat-lbl">Reviews</div></div>
+          <div class="pstat"><div class="pstat-num" id="p-avg">—</div><div class="pstat-lbl">Avg Rating</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="my-ratings-sec">
+      <h3>My Ratings</h3>
+      <div id="p-ratings-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-bg hidden" id="auth-modal-bg" onclick="closeAuthOnBg(event)">
+  <div class="modal auth-modal">
+    <button class="modal-close" onclick="closeAuth()">✕</button>
+    <div class="auth-logo"><b>Filmy</b>Rate</div>
+    <!-- LOGIN -->
+    <div id="auth-login">
+      <div class="auth-title">Welcome back</div>
+      <div class="auth-sub">Sign in to rate & review movies</div>
+      <div class="field"><label>Email address</label><input type="email" id="li-email" placeholder="you@example.com"/></div>
+      <div class="field"><label>Password</label><input type="password" id="li-pass" placeholder="Your password"/></div>
+      <div class="form-err" id="li-err">Incorrect email or password.</div>
+      <button class="btn btn-gold auth-btn" onclick="doLogin()">Sign In</button>
+      <div class="auth-switch">Don't have an account? <a onclick="switchAuth('signup')">Create one free</a></div>
+    </div>
+    <!-- SIGNUP -->
+    <div id="auth-signup" class="hidden">
+      <div class="auth-title">Join FilmyRate</div>
+      <div class="auth-sub">Create your free account today</div>
+      <div class="field"><label>Full name</label><input type="text" id="su-name" placeholder="Your name"/></div>
+      <div class="field"><label>Email address</label><input type="email" id="su-email" placeholder="you@example.com"/></div>
+      <div class="field"><label>Password</label><input type="password" id="su-pass" placeholder="Minimum 6 characters"/></div>
+      <div class="form-err" id="su-err">Please fill all fields correctly.</div>
+      <button class="btn btn-gold auth-btn" onclick="doSignup()">Create Account</button>
+      <div class="auth-switch">Already have an account? <a onclick="switchAuth('login')">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-bg hidden" id="detail-modal-bg" onclick="closeDetailOnBg(event)">
+  <div class="modal detail-modal">
+    <button class="modal-close" onclick="closeDetail()">✕</button>
+    <div class="dm-header">
+      <div class="dm-poster" id="dm-poster"></div>
+      <div class="dm-info">
+        <div class="dm-title" id="dm-title"></div>
+        <div class="dm-year" id="dm-year"></div>
+        <div class="dm-genre" id="dm-genre"></div>
+        <div class="dm-desc" id="dm-desc"></div>
+        <div class="dm-avg-row">
+          <div class="dm-avg-num" id="dm-avg-num"></div>
+          <div class="dm-avg-detail">
+            <div class="dm-avg-stars" id="dm-avg-stars"></div>
+            <div class="dm-avg-cnt" id="dm-avg-cnt"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rate-section" id="dm-rate-section"></div>
+
+    <div id="dm-share-btn-wrap" style="margin-top:12px;display:none">
+      <button class="btn" style="width:100%;gap:8px;border-color:rgba(232,197,71,.4);color:var(--gold)" onclick="openShare(currentMovieId)">
+        📲 Share My Rating to Story
+      </button>
+    </div>
+
+    <div class="dm-divider"></div>
+    <div class="reviews-head">Community Reviews</div>
+    <div id="dm-reviews-list"></div>
+    <div id="dm-review-write"></div>
+  </div>
+</div>
+
+<!-- SHARE STORY MODAL -->
+<div class="modal-bg hidden" id="share-modal-bg" onclick="closeShareOnBg(event)">
+  <div class="modal share-modal">
+    <button class="modal-close" onclick="closeShare()">✕</button>
+    <h2>Share Your Rating</h2>
+    <p class="share-sub">Create a cinematic story card and share it to Instagram, WhatsApp, or anywhere!</p>
+    <div class="story-preview-wrap">
+      <canvas id="story-canvas" width="360" height="640"></canvas>
+    </div>
+    <div class="theme-row">
+      <span class="theme-label">Theme:</span>
+      <div class="theme-swatches" id="theme-swatches"></div>
+    </div>
+    <div class="share-actions">
+      <button class="share-action-btn" onclick="downloadStory()">
+        <span class="sab-icon">💾</span>
+        <span class="sab-label">Download</span>
+        <span class="sab-sub">Save as image</span>
+      </button>
+      <button class="share-action-btn" onclick="copyStoryLink()">
+        <span class="sab-icon">🔗</span>
+        <span class="sab-label">Copy Link</span>
+        <span class="sab-sub">Share FilmyRate</span>
+      </button>
+      <button class="share-action-btn" onclick="shareToWhatsApp()">
+        <span class="sab-icon">💬</span>
+        <span class="sab-label">WhatsApp</span>
+        <span class="sab-sub">Send as message</span>
+      </button>
+      <button class="share-action-btn" onclick="shareNative()">
+        <span class="sab-icon">📤</span>
+        <span class="sab-label">Share</span>
+        <span class="sab-sub">All apps</span>
+      </button>
+    </div>
+    <div class="share-tip">💡 Download the image → open Instagram/WhatsApp → add to your Story!</div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="hidden"><span class="tick">★</span><span id="toast-msg"></span></div>
+
+<script>
+// ==================== DATA ====================
+const MOVIES_DATA = [
+  {id:1, emoji:"🎬", title:"Pathaan", year:2023, cat:"Bollywood", tags:["Bollywood","Action"], desc:"Shah Rukh Khan's mega comeback as a rogue spy trying to stop a terrorist organisation. High-octane action, spectacular stunts.", avgRating:4.2, ratingCount:1842, cast:"Shah Rukh Khan, Deepika Padukone, John Abraham"},
+  {id:2, emoji:"💃", title:"Rocky Aur Rani Kii Prem Kahaani", year:2023, cat:"Bollywood", tags:["Bollywood","Drama","Comedy"], desc:"Karan Johar's heartwarming family drama about two very different families brought together by love, music and culture.", avgRating:3.9, ratingCount:1203, cast:"Ranveer Singh, Alia Bhatt, Dharmendra"},
+  {id:3, emoji:"🔥", title:"Jawan", year:2023, cat:"Bollywood", tags:["Bollywood","Action","Thriller"], desc:"A high-octane action thriller where a man is driven to commit a series of crimes to bring justice to the people around him.", avgRating:4.5, ratingCount:2310, cast:"Shah Rukh Khan, Nayanthara, Vijay Sethupathi"},
+  {id:4, emoji:"🌊", title:"Dunki", year:2023, cat:"Bollywood", tags:["Bollywood","Drama"], desc:"Four friends dream of a better life abroad and attempt to emigrate illegally through the 'Donkey' route — a perilous journey.", avgRating:3.7, ratingCount:980, cast:"Shah Rukh Khan, Taapsee Pannu, Vicky Kaushal"},
+  {id:5, emoji:"🚀", title:"Oppenheimer", year:2023, cat:"Hollywood", tags:["Hollywood","Drama","Thriller"], desc:"Christopher Nolan's epic biographical thriller about J. Robert Oppenheimer, the American theoretical physicist who created the atomic bomb.", avgRating:4.8, ratingCount:4521, cast:"Cillian Murphy, Emily Blunt, Matt Damon"},
+  {id:6, emoji:"🕷", title:"Spider-Man: No Way Home", year:2021, cat:"Hollywood", tags:["Hollywood","Action"], desc:"Peter Parker asks Doctor Strange for help after his identity is revealed, triggering events that bring in villains and heroes from alternate universes.", avgRating:4.6, ratingCount:5230, cast:"Tom Holland, Zendaya, Benedict Cumberbatch"},
+  {id:7, emoji:"🦁", title:"Animal", year:2023, cat:"Bollywood", tags:["Bollywood","Action","Drama"], desc:"A man's obsessive devotion to his father transforms him into a violent, unrecognisable force. Ranbir in a career-defining dark role.", avgRating:3.8, ratingCount:1670, cast:"Ranbir Kapoor, Anil Kapoor, Rashmika Mandanna"},
+  {id:8, emoji:"🎭", title:"Barbie", year:2023, cat:"Hollywood", tags:["Hollywood","Comedy"], desc:"Barbie and Ken's journey from Barbieland to the real world to discover the meaning of life, identity, and what it means to be human.", avgRating:4.1, ratingCount:3102, cast:"Margot Robbie, Ryan Gosling, America Ferrera"},
+  {id:9, emoji:"🌺", title:"Ponniyin Selvan II", year:2023, cat:"Regional", tags:["Regional","Drama","Action"], desc:"The thrilling conclusion to Mani Ratnam's magnum opus based on the Tamil historical epic about the Chola dynasty.", avgRating:4.4, ratingCount:1520, cast:"Vikram, Aishwarya Rai, Karthi"},
+  {id:10, emoji:"🎵", title:"Thiruchitrambalam", year:2022, cat:"Regional", tags:["Regional","Drama","Comedy"], desc:"A warm, feel-good Tamil drama about a young man navigating relationships, family expectations, and love, starring Dhanush.", avgRating:4.3, ratingCount:1100, cast:"Dhanush, Nithya Menen, Raashii Khanna"},
+  {id:11, emoji:"🔮", title:"Dune: Part Two", year:2024, cat:"Hollywood", tags:["Hollywood","Action","Thriller"], desc:"Paul Atreides unites with Chani and the Fremen while seeking revenge against the conspirators who destroyed his family.", avgRating:4.7, ratingCount:3800, cast:"Timothée Chalamet, Zendaya, Rebecca Ferguson"},
+  {id:12, emoji:"🎪", title:"Fukrey 3", year:2023, cat:"Bollywood", tags:["Bollywood","Comedy"], desc:"The beloved Delhi gang is back with another hilarious adventure involving money, trouble, and outrageous plans that never quite work out.", avgRating:3.6, ratingCount:760, cast:"Pulkit Samrat, Varun Sharma, Ali Fazal"},
+];
+
+const SAMPLE_REVIEWS = {
+  1:[{user:"Rahul M",stars:5,text:"SRK is back with a bang! Every frame is electric. The stunts are insane and the music is fire.",date:"Dec 2023"}],
+  3:[{user:"Priya K",stars:5,text:"Jawan is a masterpiece — social commentary wrapped in the most entertaining package. Atlee does it again!",date:"Dec 2023"},{user:"Amit S",stars:4,text:"Loved every bit. SRK in a double role, both are fantastic. Cannot praise enough.",date:"Nov 2023"}],
+  5:[{user:"Arjun D",stars:5,text:"Nolan at his absolute finest. A film that demands all of your attention and rewards it generously.",date:"Nov 2023"},{user:"Meera T",stars:4,text:"Dense, demanding, but utterly rewarding. Cillian Murphy carries this film to Olympus.",date:"Nov 2023"}],
+  6:[{user:"Dev R",stars:5,text:"Best MCU film, period. Pure nostalgia done perfectly. I cried three times.",date:"Oct 2022"},{user:"Ananya P",stars:4,text:"The multiverse concept handled so well. What a sendoff!",date:"Sep 2022"}],
+  11:[{user:"Siddharth V",stars:5,text:"Villeneuve has created a sci-fi epic for the ages. Every shot is a painting.",date:"Mar 2024"}],
+};
+
+// ==================== STATE ====================
+let DB = {
+  users: {},
+  ratings: {},  // {userId: {movieId: {stars, date}}}
+  reviews: {},  // {movieId: [{userId, user, stars, text, date}]}
+  movies: JSON.parse(JSON.stringify(MOVIES_DATA)),
+};
+
+let currentUser = null;
+let currentMovieId = null;
+let pendingStars = 0;
+let activeFilter = 'All';
+let activeSort = 'rating';
+
+// ==================== DB HELPERS ====================
+function saveDB() {
+  try { localStorage.setItem('filmyrate_db', JSON.stringify(DB)); } catch(e){}
+}
+function loadDB() {
+  try {
+    const d = localStorage.getItem('filmyrate_db');
+    if (d) {
+      const parsed = JSON.parse(d);
+      DB.users = parsed.users || {};
+      DB.ratings = parsed.ratings || {};
+      DB.reviews = parsed.reviews || {};
+      // Keep movies data fresh but preserve rating counts
+      DB.movies = JSON.parse(JSON.stringify(MOVIES_DATA));
+      // Apply saved ratings to movie avgRating
+      for (const uid in DB.ratings) {
+        for (const mid in DB.ratings[uid]) {
+          const m = DB.movies.find(x => x.id == mid);
+          if (m && DB.ratings[uid][mid]) {
+            // recalculate done in getMovieAvg
+          }
+        }
+      }
+    }
+  } catch(e){}
+  // Seed sample reviews
+  for (const mid in SAMPLE_REVIEWS) {
+    if (!DB.reviews[mid]) DB.reviews[mid] = SAMPLE_REVIEWS[mid];
+  }
+}
+
+function getMovieAvg(mid) {
+  let total = 0, count = 0;
+  for (const uid in DB.ratings) {
+    if (DB.ratings[uid][mid]) {
+      total += DB.ratings[uid][mid].stars;
+      count++;
+    }
+  }
+  const base = MOVIES_DATA.find(x => x.id == mid);
+  const baseTotal = base.avgRating * base.ratingCount;
+  const finalTotal = baseTotal + total;
+  const finalCount = base.ratingCount + count;
+  return { avg: parseFloat((finalTotal / finalCount).toFixed(1)), count: finalCount };
+}
+
+function getUserRating(mid) {
+  if (!currentUser) return null;
+  return DB.ratings[currentUser.id] && DB.ratings[currentUser.id][mid] ? DB.ratings[currentUser.id][mid].stars : null;
+}
+
+function getTotalRatings() {
+  let n = 0;
+  for (const uid in DB.ratings) n += Object.keys(DB.ratings[uid]).length;
+  return n;
+}
+function getTotalUsers() { return Object.keys(DB.users).length; }
+
+// ==================== AUTH ====================
+function openAuth(mode) {
+  document.getElementById('auth-modal-bg').classList.remove('hidden');
+  switchAuth(mode);
+}
+function closeAuth() { document.getElementById('auth-modal-bg').classList.add('hidden'); }
+function closeAuthOnBg(e) { if (e.target === document.getElementById('auth-modal-bg')) closeAuth(); }
+function switchAuth(mode) {
+  document.getElementById('auth-login').classList.toggle('hidden', mode !== 'login');
+  document.getElementById('auth-signup').classList.toggle('hidden', mode !== 'signup');
+  document.getElementById('li-err').style.display = 'none';
+  document.getElementById('su-err').style.display = 'none';
+}
+
+function doLogin() {
+  const email = document.getElementById('li-email').value.trim().toLowerCase();
+  const pass = document.getElementById('li-pass').value;
+  const err = document.getElementById('li-err');
+  if (!email || !pass) { err.textContent = 'Please fill in all fields.'; err.style.display = 'block'; return; }
+  const user = DB.users[email];
+  if (!user || user.pass !== pass) { err.textContent = 'Incorrect email or password.'; err.style.display = 'block'; return; }
+  err.style.display = 'none';
+  setCurrentUser(email, user.name);
+  closeAuth();
+  toast('Welcome back, ' + user.name + '! 🎬');
+}
+
+function doSignup() {
+  const name = document.getElementById('su-name').value.trim();
+  const email = document.getElementById('su-email').value.trim().toLowerCase();
+  const pass = document.getElementById('su-pass').value;
+  const err = document.getElementById('su-err');
+  if (!name || !email || pass.length < 6) { err.textContent = 'Please fill all fields. Password min 6 chars.'; err.style.display = 'block'; return; }
+  if (!/\S+@\S+\.\S+/.test(email)) { err.textContent = 'Please enter a valid email address.'; err.style.display = 'block'; return; }
+  if (DB.users[email]) { err.textContent = 'This email is already registered.'; err.style.display = 'block'; return; }
+  err.style.display = 'none';
+  DB.users[email] = { name, pass, joinDate: new Date().toLocaleDateString('en-IN', {month:'short',year:'numeric'}) };
+  saveDB();
+  setCurrentUser(email, name);
+  closeAuth();
+  toast('Welcome to FilmyRate, ' + name + '! 🌟');
+  updateStats();
+}
+
+function setCurrentUser(email, name) {
+  currentUser = { id: email, email, name };
+  if (!DB.ratings[email]) DB.ratings[email] = {};
+  renderNav();
+  renderProfilePage();
+  updateStats();
+  renderAllGrids();
+}
+
+function logout() {
+  currentUser = null;
+  renderNav();
+  renderAllGrids();
+  goHome();
+  toast('Signed out. See you soon!');
+}
+
+// ==================== NAV ====================
+function renderNav() {
+  const el = document.getElementById('nav-actions');
+  if (currentUser) {
+    const init = currentUser.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    el.innerHTML = `
+      <span style="font-size:13px;color:var(--muted);padding:0 6px">${currentUser.name}</span>
+      <div style="width:32px;height:32px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:#0a0a0c;cursor:pointer" onclick="goProfile()">${init}</div>
+      <button class="btn btn-sm" onclick="logout()">Sign Out</button>`;
+  } else {
+    el.innerHTML = `
+      <button class="btn btn-sm" onclick="openAuth('login')">Sign In</button>
+      <button class="btn btn-gold btn-sm" onclick="openAuth('signup')">Join Free</button>`;
+  }
+}
+
+function setActiveNav(id) {
+  ['nl-home','nl-browse','nl-profile'].forEach(n => {
+    const el = document.getElementById(n);
+    if (el) el.classList.toggle('active', n === id);
+  });
+}
+
+// ==================== SCREENS ====================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function goHome() {
+  showScreen('home');
+  setActiveNav('nl-home');
+  renderHomeGrid();
+  renderFeatured();
+  updateStats();
+}
+
+function goBrowse() {
+  showScreen('browse');
+  setActiveNav('nl-browse');
+  renderBrowseGrid();
+}
+
+function goProfile() {
+  if (!currentUser) { openAuth('login'); return; }
+  showScreen('profile');
+  setActiveNav('nl-profile');
+  renderProfilePage();
+}
+
+// ==================== STATS ====================
+function updateStats() {
+  document.getElementById('stat-movies').textContent = MOVIES_DATA.length;
+  document.getElementById('stat-ratings').textContent = (MOVIES_DATA.reduce((a,m)=>a+m.ratingCount,0)+getTotalRatings()).toLocaleString('en-IN');
+  document.getElementById('stat-users').textContent = getTotalUsers();
+}
+
+// ==================== FEATURED ====================
+let featuredId = 3;
+function getFeaturedId() { return featuredId; }
+function renderFeatured() {
+  const m = MOVIES_DATA.find(x => x.id === featuredId) || MOVIES_DATA[0];
+  const {avg, count} = getMovieAvg(m.id);
+  document.getElementById('feat-poster').textContent = m.emoji;
+  document.getElementById('feat-title').textContent = m.title + ' (' + m.year + ')';
+  document.getElementById('feat-desc').textContent = m.desc;
+  document.getElementById('feat-num').textContent = avg.toFixed(1);
+  document.getElementById('feat-stars').innerHTML = starsHtml(avg, 16);
+  document.getElementById('feat-count').textContent = count.toLocaleString('en-IN') + ' ratings';
+}
+
+// ==================== MOVIE CARDS ====================
+function starsHtml(rating, size) {
+  size = size || 13;
+  let html = '';
+  for (let i = 1; i <= 5; i++) {
+    html += `<span style="font-size:${size}px;color:${i<=Math.round(rating)?'var(--gold)':'#2a2a32'}">★</span>`;
+  }
+  return html;
+}
+
+function movieCardHtml(m) {
+  const {avg, count} = getMovieAvg(m.id);
+  const myRating = getUserRating(m.id);
+  return `<div class="movie-card" onclick="openDetail(${m.id})">
+    <div class="mc-poster"><span style="font-size:56px">${m.emoji}</span><div class="mc-poster-overlay"></div>
+      <div class="mc-badge">${avg.toFixed(1)} ★</div>
+      ${myRating ? '<div class="mc-badge-rated">✓ Rated</div>' : ''}
+    </div>
+    <div class="mc-body">
+      <div class="mc-title">${m.title}</div>
+      <div class="mc-meta">${m.year} · ${m.cast.split(',')[0]}</div>
+      <div class="mc-stars">${starsHtml(avg)}<span class="mc-count">(${count.toLocaleString('en-IN')})</span></div>
+      <div class="mc-genre-tag">${m.tags[0]}</div>
+    </div>
+  </div>`;
+}
+
+function renderGrid(movies, gridId, noResultId) {
+  const grid = document.getElementById(gridId);
+  const noRes = document.getElementById(noResultId);
+  if (!movies.length) {
+    grid.innerHTML = '';
+    noRes.classList.remove('hidden');
+  } else {
+    grid.innerHTML = movies.map(movieCardHtml).join('');
+    noRes.classList.add('hidden');
+  }
+}
+
+function getFilteredMovies(searchVal) {
+  let list = [...MOVIES_DATA];
+  if (activeFilter !== 'All') list = list.filter(m => m.tags.includes(activeFilter));
+  if (searchVal) {
+    const q = searchVal.toLowerCase();
+    list = list.filter(m => m.title.toLowerCase().includes(q) || m.tags.some(t => t.toLowerCase().includes(q)) || m.cast.toLowerCase().includes(q));
+  }
+  return list;
+}
+
+function getSortedMovies(list) {
+  return [...list].sort((a, b) => {
+    if (activeSort === 'rating') return getMovieAvg(b.id).avg - getMovieAvg(a.id).avg;
+    if (activeSort === 'year') return b.year - a.year;
+    if (activeSort === 'votes') return getMovieAvg(b.id).count - getMovieAvg(a.id).count;
+    if (activeSort === 'title') return a.title.localeCompare(b.title);
+    return 0;
+  });
+}
+
+function renderHomeGrid() {
+  const q = document.getElementById('search-home').value;
+  renderGrid(getFilteredMovies(q), 'home-grid', 'home-noresult');
+  document.getElementById('home-sub').textContent = activeFilter === 'All' ? 'Showing all movies' : 'Filtered by: ' + activeFilter;
+}
+
+function renderBrowseGrid() {
+  const q = document.getElementById('search-browse').value;
+  renderGrid(getSortedMovies(getFilteredMovies(q)), 'browse-grid', 'browse-noresult');
+}
+
+function renderAllGrids() {
+  renderHomeGrid();
+  renderBrowseGrid();
+}
+
+function setFilter(name, el) {
+  activeFilter = name;
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderHomeGrid();
+}
+
+function setSort(name, el) {
+  activeSort = name;
+  document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderBrowseGrid();
+}
+
+function onSearch(input, gridId, noResId) {
+  const clearBtn = document.getElementById('search-clear-' + (gridId === 'home-grid' ? 'home' : 'browse'));
+  if (clearBtn) clearBtn.style.display = input.value ? 'block' : 'none';
+  if (gridId === 'home-grid') renderHomeGrid();
+  else renderBrowseGrid();
+}
+
+function clearSearch(which) {
+  document.getElementById('search-' + which).value = '';
+  document.getElementById('search-clear-' + which).style.display = 'none';
+  if (which === 'home') renderHomeGrid();
+  else renderBrowseGrid();
+}
+
+// ==================== DETAIL MODAL ====================
+function openDetail(id) {
+  currentMovieId = id;
+  pendingStars = getUserRating(id) || 0;
+  const m = MOVIES_DATA.find(x => x.id === id);
+  const {avg, count} = getMovieAvg(id);
+
+  document.getElementById('dm-poster').textContent = m.emoji;
+  document.getElementById('dm-title').textContent = m.title;
+  document.getElementById('dm-year').textContent = m.year + ' · ' + m.cast;
+  document.getElementById('dm-genre').textContent = m.tags.join(' · ');
+  document.getElementById('dm-desc').textContent = m.desc;
+  document.getElementById('dm-avg-num').textContent = avg.toFixed(1);
+  document.getElementById('dm-avg-stars').innerHTML = starsHtml(avg, 15);
+  document.getElementById('dm-avg-cnt').textContent = count.toLocaleString('en-IN') + ' ratings';
+
+  renderRateSection();
+  renderReviews(id);
+  document.getElementById('detail-modal-bg').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  // Show share button if already rated
+  const sw = document.getElementById('dm-share-btn-wrap');
+  if (sw) sw.style.display = getUserRating(id) ? 'block' : 'none';
+}
+
+function closeDetail() {
+  document.getElementById('detail-modal-bg').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+function closeDetailOnBg(e) {
+  if (e.target === document.getElementById('detail-modal-bg')) closeDetail();
+}
+
+function renderRateSection() {
+  const el = document.getElementById('dm-rate-section');
+  if (!currentUser) {
+    el.innerHTML = `<div class="sign-to-rate"><p>Sign in to rate and review this film</p><button class="btn btn-gold" onclick="closeDetail();openAuth('login')">Sign In to Rate</button></div>`;
+    return;
+  }
+  const myR = getUserRating(currentMovieId) || 0;
+  if (!pendingStars) pendingStars = myR;
+  const labels = ['','Terrible 😬','Meh 😐','Decent 👍','Great 🎉','Masterpiece 🌟'];
+  el.innerHTML = `
+    <h3>${myR ? 'Your Rating: ' + myR + '★' : 'Rate this film'}</h3>
+    <div class="big-stars-row" id="bsr">
+      ${[1,2,3,4,5].map(i=>`<span class="bstar${i<=pendingStars?' on':''}" onclick="setBigStar(${i})" onmouseover="hoverBigStar(${i})" onmouseout="resetBigStars()">${'★'}</span>`).join('')}
+    </div>
+    <div class="rate-hint" id="rate-hint">${pendingStars ? labels[pendingStars] : 'Tap a star to rate'}</div>
+    <button class="btn btn-gold rate-submit" onclick="submitRating()">Submit Rating</button>`;
+}
+
+function hoverBigStar(n) {
+  document.querySelectorAll('.bstar').forEach((s,i) => s.classList.toggle('on', i<n));
+  const labels = ['','Terrible 😬','Meh 😐','Decent 👍','Great 🎉','Masterpiece 🌟'];
+  const h = document.getElementById('rate-hint');
+  if (h) h.textContent = labels[n];
+}
+
+function resetBigStars() {
+  document.querySelectorAll('.bstar').forEach((s,i) => s.classList.toggle('on', i<pendingStars));
+  const labels = ['','Terrible 😬','Meh 😐','Decent 👍','Great 🎉','Masterpiece 🌟'];
+  const h = document.getElementById('rate-hint');
+  if (h) h.textContent = pendingStars ? labels[pendingStars] : 'Tap a star to rate';
+}
+
+function setBigStar(n) {
+  pendingStars = n;
+  resetBigStars();
+}
+
+function submitRating() {
+  if (!pendingStars) { toast('Please select a star rating first!'); return; }
+  if (!currentUser) { closeDetail(); openAuth('login'); return; }
+  if (!DB.ratings[currentUser.id]) DB.ratings[currentUser.id] = {};
+  DB.ratings[currentUser.id][currentMovieId] = { stars: pendingStars, date: new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) };
+  saveDB();
+  const m = MOVIES_DATA.find(x => x.id === currentMovieId);
+  const {avg, count} = getMovieAvg(currentMovieId);
+  document.getElementById('dm-avg-num').textContent = avg.toFixed(1);
+  document.getElementById('dm-avg-stars').innerHTML = starsHtml(avg, 15);
+  document.getElementById('dm-avg-cnt').textContent = count.toLocaleString('en-IN') + ' ratings';
+  renderRateSection();
+  renderAllGrids();
+  renderFeatured();
+  renderProfilePage();
+  updateStats();
+  // Show share button
+  const sw = document.getElementById('dm-share-btn-wrap');
+  if (sw) sw.style.display = 'block';
+  toast('Rated ' + m.title + ' — ' + pendingStars + '★! Share your rating? 📲');
+}
+
+function renderReviews(id) {
+  const list = DB.reviews[id] || [];
+  const el = document.getElementById('dm-reviews-list');
+  el.innerHTML = list.length
+    ? list.map(r => `<div class="review-item">
+        <div class="rv-header">
+          <div class="rv-user-row">
+            <div class="rv-avatar">${r.user.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
+            <div><div class="rv-name">${r.user}</div><div class="rv-date">${r.date||''}</div></div>
+          </div>
+          <div class="rv-stars">${'<span class="rv-star">★</span>'.repeat(r.stars)}</div>
+        </div>
+        <div class="rv-text">${r.text}</div>
+      </div>`).join('')
+    : '<div class="no-reviews">No reviews yet. Be the first to write one!</div>';
+
+  const writeEl = document.getElementById('dm-review-write');
+  if (!currentUser) { writeEl.innerHTML = ''; return; }
+  writeEl.innerHTML = `
+    <div class="rv-add">
+      <textarea id="rv-textarea" placeholder="Write your review here..."></textarea>
+      <button class="btn btn-gold rv-add-btn" onclick="submitReview(${id})">Post Review</button>
+    </div>`;
+}
+
+function submitReview(id) {
+  const txt = document.getElementById('rv-textarea').value.trim();
+  if (!txt) { toast('Please write something first!'); return; }
+  const stars = getUserRating(id) || pendingStars || 3;
+  if (!DB.reviews[id]) DB.reviews[id] = [];
+  DB.reviews[id].unshift({
+    user: currentUser.name,
+    userId: currentUser.id,
+    stars,
+    text: txt,
+    date: new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})
+  });
+  saveDB();
+  renderReviews(id);
+  toast('Review posted! Thanks for sharing. 🎬');
+}
+
+// ==================== PROFILE ====================
+function renderProfilePage() {
+  if (!currentUser) return;
+  const init = currentUser.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('p-avatar').textContent = init;
+  document.getElementById('p-name').textContent = currentUser.name;
+  document.getElementById('p-email').textContent = currentUser.email + ' · Member since ' + (DB.users[currentUser.email]?.joinDate || 'recently');
+
+  const myRatings = DB.ratings[currentUser.id] || {};
+  const ratingIds = Object.keys(myRatings);
+  const myReviewCount = Object.values(DB.reviews).flat().filter(r => r.userId === currentUser.id).length;
+  const avg = ratingIds.length ? (ratingIds.reduce((a,k)=>a+myRatings[k].stars,0)/ratingIds.length).toFixed(1) : '—';
+
+  document.getElementById('p-rated').textContent = ratingIds.length;
+  document.getElementById('p-reviews').textContent = myReviewCount;
+  document.getElementById('p-avg').textContent = avg;
+
+  const list = document.getElementById('p-ratings-list');
+  if (!ratingIds.length) {
+    list.innerHTML = `<div class="empty-profile"><p>You haven't rated any movies yet.</p><button class="btn btn-gold" onclick="goHome()">Explore Movies</button></div>`;
+    return;
+  }
+  list.innerHTML = ratingIds.sort((a,b)=>myRatings[b].stars-myRatings[a].stars).map(id => {
+    const m = MOVIES_DATA.find(x=>x.id==id);
+    if (!m) return '';
+    const {stars, date} = myRatings[id];
+    return `<div class="my-rating-row" onclick="openDetail(${m.id})">
+      <span class="mri-emoji">${m.emoji}</span>
+      <div class="mri-info">
+        <div class="mri-title">${m.title} (${m.year})</div>
+        <div class="mri-meta">${m.tags.join(' · ')}</div>
+      </div>
+      <div class="mri-stars-row">
+        <div class="mri-stars">${'<span class="mri-star">★</span>'.repeat(stars)}</div>
+        <div class="mri-date">${date||''}</div>
+      </div>
+      <button onclick="event.stopPropagation();openShare(${m.id})" style="background:var(--gold-pale);border:0.5px solid rgba(232,197,71,.3);border-radius:8px;padding:7px 10px;color:var(--gold);font-size:13px;cursor:pointer;flex-shrink:0" title="Share to Story">📲</button>
+    </div>`;
+  }).join('');
+}
+
+// ==================== TOAST ====================
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  el.classList.remove('hidden');
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.classList.remove('show'); setTimeout(()=>el.classList.add('hidden'),300); }, 3000);
+}
+
+// ==================== SHARE STORY ====================
+const STORY_THEMES = [
+  { id:'dark',    label:'Dark Gold',   bg1:'#0A0A0C', bg2:'#1A1A1F', accent:'#E8C547', text:'#F0EDE6', sub:'#7A776F', swatch:'#1A1A1F' },
+  { id:'cinema',  label:'Cinema Red',  bg1:'#0D0000', bg2:'#1C0505', accent:'#E84747', text:'#F0EDE6', sub:'#A08080', swatch:'#1C0505' },
+  { id:'night',   label:'Midnight',    bg1:'#030614', bg2:'#070B2A', accent:'#5B8FFF', text:'#E8EFFE', sub:'#6B7AAF', swatch:'#070B2A' },
+  { id:'forest',  label:'Emerald',     bg1:'#020D08', bg2:'#061A10', accent:'#3DDC84', text:'#E8F5EE', sub:'#5A8A70', swatch:'#061A10' },
+  { id:'blush',   label:'Bollywood',   bg1:'#14040D', bg2:'#220A18', accent:'#FF6BA8', text:'#F5E8EF', sub:'#A06080', swatch:'#220A18' },
+  { id:'amber',   label:'Amber Dusk',  bg1:'#0F0700', bg2:'#1F1000', accent:'#FF9A3C', text:'#F5ECD8', sub:'#9A7A50', swatch:'#1F1000' },
+];
+
+let storyThemeId = 'dark';
+let shareMovieId = null;
+
+function openShare(movieId) {
+  shareMovieId = movieId;
+  document.getElementById('share-modal-bg').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  renderThemeSwatches();
+  drawStoryCard();
+}
+
+function closeShare() {
+  document.getElementById('share-modal-bg').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+function closeShareOnBg(e) {
+  if (e.target === document.getElementById('share-modal-bg')) closeShare();
+}
+
+function renderThemeSwatches() {
+  const el = document.getElementById('theme-swatches');
+  el.innerHTML = STORY_THEMES.map(t =>
+    `<div class="theme-swatch${t.id===storyThemeId?' active':''}"
+      style="background:linear-gradient(135deg,${t.bg2},${t.accent})"
+      title="${t.label}"
+      onclick="setStoryTheme('${t.id}')"></div>`
+  ).join('');
+}
+
+function setStoryTheme(id) {
+  storyThemeId = id;
+  renderThemeSwatches();
+  drawStoryCard();
+}
+
+function drawStoryCard() {
+  const canvas = document.getElementById('story-canvas');
+  const ctx = canvas.getContext('2d');
+  const W = 360, H = 640;
+  canvas.width = W; canvas.height = H;
+
+  const m = MOVIES_DATA.find(x => x.id === shareMovieId);
+  const theme = STORY_THEMES.find(t => t.id === storyThemeId) || STORY_THEMES[0];
+  const myStars = getUserRating(shareMovieId) || 0;
+  const {avg, count} = getMovieAvg(shareMovieId);
+  const labels = ['','Terrible','Meh','Decent','Great','Masterpiece'];
+  const userName = currentUser ? currentUser.name : 'FilmyRate User';
+
+  // Background gradient
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+  bgGrad.addColorStop(0, theme.bg1);
+  bgGrad.addColorStop(1, theme.bg2);
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle radial glow top
+  const glow = ctx.createRadialGradient(W/2, 0, 0, W/2, 0, W*0.8);
+  glow.addColorStop(0, theme.accent + '22');
+  glow.addColorStop(1, 'transparent');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
+  // Decorative diagonal lines (cinema ticket vibe)
+  ctx.save();
+  ctx.strokeStyle = theme.accent + '12';
+  ctx.lineWidth = 1;
+  for (let x = -H; x < W + H; x += 28) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + H, H); ctx.stroke();
+  }
+  ctx.restore();
+
+  // Top logo bar
+  ctx.fillStyle = theme.accent + '18';
+  ctx.fillRect(0, 0, W, 52);
+  ctx.strokeStyle = theme.accent + '30';
+  ctx.lineWidth = 0.5;
+  ctx.beginPath(); ctx.moveTo(0, 52); ctx.lineTo(W, 52); ctx.stroke();
+
+  // Logo text
+  ctx.font = 'bold 20px serif';
+  ctx.fillStyle = theme.accent;
+  ctx.textAlign = 'left';
+  ctx.fillText('Filmy', 24, 33);
+  ctx.fillStyle = theme.text;
+  ctx.fillText('Rate', 24 + ctx.measureText('Filmy').width, 33);
+  ctx.font = '400 12px sans-serif';
+  ctx.fillStyle = theme.sub;
+  ctx.textAlign = 'right';
+  ctx.fillText('filmyrate.app', W - 24, 33);
+
+  // Big emoji poster area
+  const posterY = 72, posterH = 220;
+  // Poster card background
+  roundRect(ctx, W/2 - 80, posterY, 160, posterH, 16);
+  ctx.fillStyle = theme.accent + '15';
+  ctx.fill();
+  ctx.strokeStyle = theme.accent + '40';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // Glow behind emoji
+  const emojiGlow = ctx.createRadialGradient(W/2, posterY + posterH/2, 10, W/2, posterY + posterH/2, 80);
+  emojiGlow.addColorStop(0, theme.accent + '35');
+  emojiGlow.addColorStop(1, 'transparent');
+  ctx.fillStyle = emojiGlow;
+  ctx.fillRect(W/2 - 80, posterY, 160, posterH);
+
+  // Emoji
+  ctx.font = '88px serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(m.emoji, W/2, posterY + posterH/2 + 30);
+
+  // Movie title
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 26px serif';
+  ctx.fillStyle = theme.text;
+  const titleY = posterY + posterH + 36;
+  wrapText(ctx, m.title, W/2, titleY, W - 60, 32);
+
+  // Year & genre
+  ctx.font = '400 13px sans-serif';
+  ctx.fillStyle = theme.sub;
+  ctx.fillText(m.year + '  ·  ' + m.tags[0], W/2, titleY + 42);
+
+  // Accent divider line
+  ctx.strokeStyle = theme.accent + '50';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  const divY = titleY + 58;
+  ctx.moveTo(W/2 - 40, divY); ctx.lineTo(W/2 + 40, divY);
+  ctx.stroke();
+
+  // MY RATING section
+  const rateY = divY + 30;
+  ctx.font = '500 12px sans-serif';
+  ctx.fillStyle = theme.sub;
+  ctx.fillText('MY RATING', W/2, rateY);
+
+  // Big star rating display
+  const starSize = 32;
+  const starGap = 8;
+  const totalStarW = 5 * starSize + 4 * starGap;
+  let sx = W/2 - totalStarW/2;
+  for (let i = 1; i <= 5; i++) {
+    ctx.font = starSize + 'px serif';
+    ctx.fillStyle = i <= myStars ? theme.accent : theme.accent + '28';
+    ctx.textAlign = 'left';
+    ctx.fillText('★', sx, rateY + 38);
+    sx += starSize + starGap;
+  }
+
+  // Rating label
+  ctx.font = 'bold 18px sans-serif';
+  ctx.fillStyle = theme.accent;
+  ctx.textAlign = 'center';
+  ctx.fillText(myStars + '/5 — ' + (labels[myStars] || ''), W/2, rateY + 68);
+
+  // Community avg bar
+  const barY = rateY + 92;
+  ctx.fillStyle = theme.accent + '18';
+  roundRect(ctx, 40, barY, W - 80, 44, 10);
+  ctx.fill();
+  ctx.strokeStyle = theme.accent + '25';
+  ctx.lineWidth = 0.5; ctx.stroke();
+
+  ctx.font = '400 12px sans-serif';
+  ctx.fillStyle = theme.sub;
+  ctx.textAlign = 'left';
+  ctx.fillText('Community avg', 56, barY + 17);
+  ctx.font = 'bold 14px sans-serif';
+  ctx.fillStyle = theme.accent;
+  ctx.textAlign = 'right';
+  ctx.fillText(avg.toFixed(1) + ' ★  (' + count.toLocaleString('en-IN') + ' ratings)', W - 56, barY + 17);
+
+  ctx.font = '400 11px sans-serif';
+  ctx.fillStyle = theme.sub;
+  ctx.textAlign = 'left';
+  ctx.fillText('Rated by ' + userName, 56, barY + 32);
+  ctx.textAlign = 'right';
+  ctx.fillText(new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}), W - 56, barY + 32);
+
+  // Bottom CTA band
+  const ctaY = H - 68;
+  const ctaGrad = ctx.createLinearGradient(0, ctaY, 0, H);
+  ctaGrad.addColorStop(0, theme.accent + '00');
+  ctaGrad.addColorStop(0.3, theme.accent + '15');
+  ctaGrad.addColorStop(1, theme.accent + '25');
+  ctx.fillStyle = ctaGrad;
+  ctx.fillRect(0, ctaY, W, H - ctaY);
+
+  ctx.font = '400 13px sans-serif';
+  ctx.fillStyle = theme.sub;
+  ctx.textAlign = 'center';
+  ctx.fillText('Join me on FilmyRate · Rate every film', W/2, H - 36);
+  ctx.font = 'bold 15px sans-serif';
+  ctx.fillStyle = theme.text;
+  ctx.fillText('filmyrate.app', W/2, H - 16);
+}
+
+// Canvas helpers
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = text.split(' ');
+  let line = '';
+  let lineY = y;
+  for (let n = 0; n < words.length; n++) {
+    const testLine = line + words[n] + ' ';
+    if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+      ctx.fillText(line.trim(), x, lineY);
+      line = words[n] + ' ';
+      lineY += lineHeight;
+    } else { line = testLine; }
+  }
+  ctx.fillText(line.trim(), x, lineY);
+}
+
+function getStoryBlob() {
+  return new Promise(resolve => {
+    const canvas = document.getElementById('story-canvas');
+    canvas.toBlob(blob => resolve(blob), 'image/png');
+  });
+}
+
+async function downloadStory() {
+  const m = MOVIES_DATA.find(x => x.id === shareMovieId);
+  const canvas = document.getElementById('story-canvas');
+  const link = document.createElement('a');
+  link.download = 'filmyrate-' + m.title.replace(/\s+/g,'-').toLowerCase() + '.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  toast('Story card downloaded! 🎉 Add it to your Instagram or WhatsApp Story.');
+}
+
+function shareToWhatsApp() {
+  const m = MOVIES_DATA.find(x => x.id === shareMovieId);
+  const myStars = getUserRating(shareMovieId) || 0;
+  const labels = ['','Terrible 😬','Meh 😐','Decent 👍','Great 🎉','Masterpiece 🌟'];
+  const text = encodeURIComponent(
+    `I just rated *${m.title}* ${myStars}⭐ on FilmyRate!\n${labels[myStars]}\n\nJoin me at filmyrate.app 🎬`
+  );
+  window.open('https://wa.me/?text=' + text, '_blank');
+}
+
+async function shareNative() {
+  const m = MOVIES_DATA.find(x => x.id === shareMovieId);
+  const myStars = getUserRating(shareMovieId) || 0;
+  if (navigator.share) {
+    try {
+      const blob = await getStoryBlob();
+      const file = new File([blob], 'filmyrate-story.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: 'I rated ' + m.title + ' on FilmyRate', text: myStars + '★ — Check it out!', files: [file] });
+      } else {
+        await navigator.share({ title: 'FilmyRate', text: 'I rated ' + m.title + ' ' + myStars + '★ on FilmyRate! filmyrate.app', url: 'https://filmyrate.app' });
+      }
+    } catch(e) { downloadStory(); }
+  } else { downloadStory(); }
+}
+
+function copyStoryLink() {
+  const m = MOVIES_DATA.find(x => x.id === shareMovieId);
+  const myStars = getUserRating(shareMovieId) || 0;
+  const text = 'I rated ' + m.title + ' ' + myStars + '★ on FilmyRate! filmyrate.app';
+  navigator.clipboard.writeText(text).then(() => toast('Link copied to clipboard! 📋')).catch(() => toast('Copy this: filmyrate.app'));
+}
+
+
+loadDB();
+renderNav();
+renderHomeGrid();
+renderFeatured();
+updateStats();
+</script>
+</body>
+</html>
